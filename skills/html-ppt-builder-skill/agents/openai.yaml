@@ -1,0 +1,4 @@
+interface:
+  display_name: "构建 PPTX 课件"
+  short_description: "Build classroom-ready PPTX files from structured lesson content"
+  default_prompt: "Use $html-ppt-builder-skill to build a classroom-ready PPTX deck."

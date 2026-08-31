@@ -1,0 +1,4 @@
+interface:
+  display_name: "文字稿转教学课件"
+  short_description: "Turn transcripts into structured middle-school lesson decks"
+  default_prompt: "Use $transcript-to-lesson-slides-skill to turn this transcript into a 12–18 slide lesson deck."

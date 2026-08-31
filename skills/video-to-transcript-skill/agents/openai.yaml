@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频转文字稿"
+  short_description: "Download captions or transcribe Bilibili and local videos"
+  default_prompt: "Use $video-to-transcript-skill to turn this Bilibili link or local video into a timestamped transcript."

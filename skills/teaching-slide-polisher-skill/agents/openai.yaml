@@ -1,0 +1,4 @@
+interface:
+  display_name: "教学课件审校"
+  short_description: "Review lesson pacing, density, interaction, and teacher notes"
+  default_prompt: "Use $teaching-slide-polisher-skill to review and improve this middle-school lesson deck."
