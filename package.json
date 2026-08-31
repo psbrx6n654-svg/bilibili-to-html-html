@@ -1,0 +1,13 @@
+{
+  "name": "bilibili-to-html-ppt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn a Bilibili link or local video into a middle-school lesson presentation.",
+  "scripts": {
+    "generate": "python3 generate.py",
+    "check": "python3 scripts/check_project.py"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.2.3"
+  }
+}

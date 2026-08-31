@@ -1,0 +1,702 @@
+<!doctype html>
+<!-- Presentation contract: https://github.com/shengjidaguai-china/personal-homepage-skill -->
+<html lang="zh-CN" data-edit-version="source">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>网络安全第一课</title>
+  <style>
+    :root {
+      --ink: #071826;
+      --paper: #f3f0e8;
+      --muted: #9cb2be;
+      --yellow: #ffc83d;
+      --mint: #52d1bd;
+      --coral: #ff6b58;
+      --stage-scale: 1;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #020a10; }
+    body {
+      color: var(--paper);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    .stage-shell { position: fixed; inset: 0; overflow: hidden; background: #020a10; }
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1920px;
+      height: 1080px;
+      transform: translate(-50%, -50%) scale(var(--stage-scale));
+      transform-origin: center center;
+      overflow: hidden;
+      background: var(--ink);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 92px 112px 98px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        linear-gradient(115deg, rgba(16, 53, 71, .52), transparent 48%),
+        var(--ink);
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(90deg, black, transparent 80%);
+    }
+    .slide::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 16px;
+      background: linear-gradient(90deg, var(--slide-accent, var(--yellow)) 0 32%, transparent 32%);
+    }
+    .slide[data-tone="mint"] { --slide-accent: var(--mint); }
+    .slide[data-tone="coral"] { --slide-accent: var(--coral); }
+    .slide[data-tone="yellow"] { --slide-accent: var(--yellow); }
+    .position-layer { position: relative; z-index: 1; width: 100%; height: 100%; }
+    .motion-layer { width: 100%; height: 100%; }
+    .slide.active .motion-layer { animation: enter .45s cubic-bezier(.2,.75,.2,1) both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--slide-accent, var(--yellow));
+      font: 700 20px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 58px; height: 4px; background: currentColor; }
+    h1, h2, p { margin: 0; }
+    h1, h2 {
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    .slide-title { max-width: 1400px; margin-top: 36px; font-size: 86px; line-height: 1.12; }
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 430px;
+      gap: 96px;
+      align-items: center;
+      height: calc(100% - 184px);
+    }
+    .bullet-list { list-style: none; margin: 58px 0 0; padding: 0; max-width: 1160px; }
+    .bullet-list li {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      padding: 20px 0 22px;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+      color: #e7f0f2;
+      font-size: 38px;
+      line-height: 1.45;
+    }
+    .bullet-index {
+      color: var(--slide-accent, var(--yellow));
+      font: 700 22px/1.8 ui-monospace, "SFMono-Regular", Menlo, monospace;
+    }
+    .visual-anchor {
+      position: relative;
+      min-height: 500px;
+      display: grid;
+      place-items: center;
+    }
+    .visual-anchor::before,
+    .visual-anchor::after { content: ""; position: absolute; border: 2px solid var(--slide-accent, var(--yellow)); }
+    .visual-anchor::before { width: 360px; height: 360px; transform: rotate(8deg); opacity: .55; }
+    .visual-anchor::after { width: 270px; height: 270px; transform: rotate(24deg); opacity: .22; }
+    .visual-number {
+      position: relative;
+      z-index: 1;
+      color: var(--slide-accent, var(--yellow));
+      font: 800 176px/.9 ui-monospace, "SFMono-Regular", Menlo, monospace;
+      letter-spacing: -.1em;
+    }
+    .visual-caption {
+      position: absolute;
+      bottom: 16px;
+      max-width: 330px;
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .layout-title { padding: 106px 112px 90px; }
+    .layout-title::before { mask-image: linear-gradient(120deg, black, transparent 70%); opacity: .28; }
+    .title-composition { height: 100%; display: grid; grid-template-columns: minmax(0, 1.42fr) .58fr; gap: 90px; align-items: center; }
+    .hero-copy h1 { margin-top: 48px; max-width: 1240px; font-size: 124px; line-height: 1.04; }
+    .hero-copy .subtitle { margin-top: 42px; max-width: 840px; color: #c1d4dc; font-size: 34px; line-height: 1.5; }
+    .hero-mark { position: relative; height: 720px; display: grid; place-items: center; }
+    .hero-mark .ring { position: absolute; border: 3px solid var(--yellow); border-radius: 50%; }
+    .hero-mark .ring.one { width: 600px; height: 600px; opacity: .18; }
+    .hero-mark .ring.two { width: 410px; height: 410px; border-color: var(--mint); opacity: .38; transform: translate(62px,-38px); }
+    .hero-mark .glyph { position: relative; z-index: 2; color: var(--yellow); font: 800 232px/.9 ui-monospace, Menlo, monospace; transform: rotate(-8deg); }
+    .hero-mark .label { position: absolute; bottom: 32px; right: 20px; width: 260px; color: #b7ccd5; font-size: 22px; line-height: 1.5; }
+    .layout-question .content-grid { grid-template-columns: minmax(0, 1.3fr) .7fr; }
+    .layout-question .slide-title { font-size: 102px; max-width: 1180px; }
+    .layout-question .visual-anchor::before { border-radius: 50%; transform: none; }
+    .layout-question .visual-anchor::after { border-radius: 50%; transform: none; }
+    .layout-practice .bullet-list li { font-size: 34px; }
+    .layout-practice .visual-anchor::before { transform: skew(-8deg); }
+    .layout-summary { background: var(--paper); color: var(--ink); }
+    .layout-summary::before { opacity: .11; background-image: linear-gradient(rgba(7,24,38,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(7,24,38,.12) 1px, transparent 1px); }
+    .layout-summary .slide-title { color: var(--ink); }
+    .layout-summary .bullet-list li { color: var(--ink); border-color: rgba(7,24,38,.18); }
+    .layout-summary .visual-caption { color: #4d6875; }
+    .deck-label {
+      position: absolute;
+      right: 112px;
+      top: 94px;
+      z-index: 3;
+      color: rgba(255,255,255,.4);
+      font: 600 16px/1 ui-monospace, Menlo, monospace;
+      letter-spacing: .14em;
+    }
+    .layout-summary .deck-label { color: rgba(7,24,38,.45); }
+    .speaker-notes { display: none !important; }
+    [data-edit-id] { outline: none; }
+    body.editing [data-edit-id] {
+      cursor: text;
+      outline: 2px dashed var(--yellow);
+      outline-offset: 7px;
+      border-radius: 2px;
+    }
+    .edit-hotzone {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 100;
+      width: 340px;
+      height: 96px;
+      padding: 18px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .editor-controls { display: flex; gap: 8px; opacity: 0; transform: translateY(-7px); transition: .18s ease; }
+    .edit-hotzone:hover .editor-controls,
+    .edit-hotzone:focus-within .editor-controls,
+    body.editing .editor-controls { opacity: 1; transform: translateY(0); }
+    .chrome-button {
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 0;
+      padding: 10px 14px;
+      background: rgba(2,10,16,.88);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .chrome-button:hover, .chrome-button:focus-visible { border-color: var(--yellow); color: var(--yellow); }
+    .nav-chrome {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 90;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: .26;
+      transition: opacity .18s ease;
+    }
+    .nav-chrome:hover, .nav-chrome:focus-within { opacity: 1; }
+    .nav-button { width: 42px; height: 38px; padding: 0; }
+    .slide-counter { min-width: 84px; text-align: center; color: white; font: 700 14px/1 ui-monospace, Menlo, monospace; }
+    .save-status { position: fixed; right: 24px; bottom: 24px; z-index: 100; color: #a9bec8; font-size: 13px; opacity: 0; transition: opacity .2s; }
+    .save-status.visible { opacity: 1; }
+    :fullscreen .nav-chrome, :fullscreen .edit-hotzone, :fullscreen .save-status { opacity: 0; pointer-events: none; }
+    @media print {
+      html, body { overflow: visible; background: white; }
+      .stage-shell { position: static; overflow: visible; }
+      .stage { position: static; transform: none; }
+      .slide { position: relative; opacity: 1; visibility: visible; page-break-after: always; }
+      .edit-hotzone, .nav-chrome, .save-status { display: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-shell">
+    <main class="stage" aria-live="polite">
+      <section class="slide active visible layout-title" data-tone="yellow" data-slide-id="lesson-opening" data-original-number="01" data-slide-title="网络安全第一课" aria-hidden="false">
+        <span class="deck-label">初中信息技术 · 01</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer title-composition" data-qa-content>
+            <div class="hero-copy">
+              <div class="eyebrow">VIDEO TO LESSON</div>
+              <h1 data-edit-id="lesson-opening-title" contenteditable="false">网络安全第一课</h1>
+              <p class="subtitle" data-edit-id="lesson-opening-subtitle" contenteditable="false">初中信息技术 · 视频内容重构课</p>
+            </div>
+            <div class="hero-mark" aria-hidden="true" data-qa-ignore>
+              <span class="ring one"></span><span class="ring two"></span>
+              <span class="glyph">01</span>
+              <span class="label">从视频知识到课堂行动<br>40 MIN · 课堂演示</span>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>用一个贴近学生生活的问题导入课题，说明本节课将通过判断、操作和反思完成学习。</aside>
+      </section>
+      <section class="slide layout-content" data-tone="mint" data-slide-id="learning-goals" data-original-number="02" data-slide-title="本节课，我们要做到" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 02</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 02</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="learning-goals-title" contenteditable="false">本节课，我们要做到</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="learning-goals-bullet-01" contenteditable="false">说出核心概念</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="learning-goals-bullet-02" contenteditable="false">依据线索作出判断</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="learning-goals-bullet-03" contenteditable="false">完成一次规范操作</span></li>
+                <li><span class="bullet-index">04</span><span data-edit-id="learning-goals-bullet-04" contenteditable="false">把方法迁移到真实情境</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">02</span>
+                <span class="visual-caption">观察线索 · 理解方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>逐条解释可观察的学习结果；提醒学生不仅要记住知识，还要能在情境中作出正确选择。</aside>
+      </section>
+      <section class="slide layout-question" data-tone="coral" data-slide-id="prior-knowledge" data-original-number="03" data-slide-title="先想一想" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 03</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 03</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="prior-knowledge-title" contenteditable="false">先想一想</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="prior-knowledge-bullet-01" contenteditable="false">你在生活中遇到过类似情况吗？</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="prior-knowledge-bullet-02" contenteditable="false">当时你依据什么作出选择？</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="prior-knowledge-bullet-03" contenteditable="false">如果重新处理，你会改变哪一步？</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">03</span>
+                <span class="visual-caption">提出问题 · 连接经验</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>邀请两名学生分享经验，不评价对错，记录他们使用过的判断依据，为后续学习制造认知冲突。</aside>
+      </section>
+      <section class="slide layout-content" data-tone="yellow" data-slide-id="key-challenge" data-original-number="04" data-slide-title="重点与难点" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 04</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 04</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="key-challenge-title" contenteditable="false">重点与难点</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="key-challenge-bullet-01" contenteditable="false">重点：理解方法背后的判断依据</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="key-challenge-bullet-02" contenteditable="false">难点：在新情境中选择合适操作</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="key-challenge-bullet-03" contenteditable="false">策略：观察线索 → 分析影响 → 决定行动</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">04</span>
+                <span class="visual-caption">观察线索 · 理解方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>明确本课不是记口号，而是学习一套可迁移的判断流程。用一个简单反例说明只记结论为什么不够。</aside>
+      </section>
+      <section class="slide layout-content" data-tone="mint" data-slide-id="topic-01" data-original-number="05" data-slide-title="认识关键概念" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 05</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 05</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="topic-01-title" contenteditable="false">认识关键概念</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="topic-01-bullet-01" contenteditable="false">网络已经成为学习和生活的重要基础设施</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="topic-01-bullet-02" contenteditable="false">我们每天使用校园网、家庭 Wi-Fi 和移动网络，但网络连接并不意味着所有信息都可信</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="topic-01-bullet-03" contenteditable="false">账号安全首先取决于密码</span></li>
+                <li><span class="bullet-index">04</span><span data-edit-id="topic-01-bullet-04" contenteditable="false">弱密码通常很短，容易猜测，或者在多个网站重复使用</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">05</span>
+                <span class="visual-caption">观察线索 · 理解方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>围绕第 1 组内容逐点讲解。每讲完一点都让学生用自己的话复述，并追问其判断依据。</aside>
+      </section>
+      <section class="slide layout-content" data-tone="coral" data-slide-id="topic-02" data-original-number="06" data-slide-title="发现重要线索" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 06</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 06</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="topic-02-title" contenteditable="false">发现重要线索</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="topic-02-bullet-01" contenteditable="false">更安全的做法是使用足够长、难以预测且每个重要账号都不同的密码，并开启多因素认证</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="topic-02-bullet-02" contenteditable="false">钓鱼信息常常制造紧迫感，例如声称账号即将停用、奖品即将过期，诱导用户立即点击链接</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="topic-02-bullet-03" contenteditable="false">判断时要检查发送者、链接域名、措辞和页面要求，不要只看图标或界面是否相似</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">06</span>
+                <span class="visual-caption">观察线索 · 理解方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>围绕第 2 组内容逐点讲解。每讲完一点都让学生用自己的话复述，并追问其判断依据。</aside>
+      </section>
+      <section class="slide layout-content" data-tone="yellow" data-slide-id="topic-03" data-original-number="07" data-slide-title="理解工作方法" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 07</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 07</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="topic-03-title" contenteditable="false">理解工作方法</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="topic-03-bullet-01" contenteditable="false">个人信息包括姓名、学校、位置、账号、照片和设备信息</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="topic-03-bullet-02" contenteditable="false">发布前应判断信息是否必要、公开范围是否合适，以及内容能否被他人长期保存和再次传播</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="topic-03-bullet-03" contenteditable="false">遇到可疑链接时，不要直接点击</span></li>
+                <li><span class="bullet-index">04</span><span data-edit-id="topic-03-bullet-04" contenteditable="false">可以通过官方应用或手动输入官网地址核实</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">07</span>
+                <span class="visual-caption">观察线索 · 理解方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>围绕第 3 组内容逐点讲解。每讲完一点都让学生用自己的话复述，并追问其判断依据。</aside>
+      </section>
+      <section class="slide layout-content" data-tone="mint" data-slide-id="topic-04" data-original-number="08" data-slide-title="联系真实情境" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 08</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 08</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="topic-04-title" contenteditable="false">联系真实情境</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="topic-04-bullet-01" contenteditable="false">遇到疑似诈骗或账号异常，应及时截图保留证据，修改密码，并向老师、家长或平台报告</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="topic-04-bullet-02" contenteditable="false">网络安全不是记住几条口号，而是在每一次登录、点击和分享之前多做一次判断</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="topic-04-bullet-03" contenteditable="false">通过识别风险、选择安全操作和及时求助，我们可以降低大多数常见网络风险</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">08</span>
+                <span class="visual-caption">观察线索 · 理解方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>围绕第 4 组内容逐点讲解。每讲完一点都让学生用自己的话复述，并追问其判断依据。</aside>
+      </section>
+      <section class="slide layout-practice" data-tone="coral" data-slide-id="teacher-demo" data-original-number="09" data-slide-title="教师演示：边做边判断" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 09</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 09</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="teacher-demo-title" contenteditable="false">教师演示：边做边判断</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="teacher-demo-bullet-01" contenteditable="false">先读清任务目标</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="teacher-demo-bullet-02" contenteditable="false">圈出需要判断的线索</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="teacher-demo-bullet-03" contenteditable="false">说明每一步为什么这样做</span></li>
+                <li><span class="bullet-index">04</span><span data-edit-id="teacher-demo-bullet-04" contenteditable="false">完成后检查结果与影响</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">09</span>
+                <span class="visual-caption">示范思考 · 规范操作</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>使用真实软件或准备好的案例演示。操作速度放慢，口头呈现思考过程；在关键步骤暂停，让学生预测下一步。</aside>
+      </section>
+      <section class="slide layout-practice" data-tone="yellow" data-slide-id="student-practice" data-original-number="10" data-slide-title="学生实践：完成挑战" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 10</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 10</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="student-practice-title" contenteditable="false">学生实践：完成挑战</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="student-practice-bullet-01" contenteditable="false">两人一组分析一个新案例</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="student-practice-bullet-02" contenteditable="false">写出至少两条判断依据</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="student-practice-bullet-03" contenteditable="false">完成操作或给出处理方案</span></li>
+                <li><span class="bullet-index">04</span><span data-edit-id="student-practice-bullet-04" contenteditable="false">与另一组交换检查</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">10</span>
+                <span class="visual-caption">协作实践 · 依据评价</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>给学生 8–10 分钟。巡视时重点观察依据是否充分、操作是否规范；先提问引导，不直接给答案。</aside>
+      </section>
+      <section class="slide layout-summary" data-tone="mint" data-slide-id="lesson-review" data-original-number="11" data-slide-title="一分钟回顾" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 11</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 11</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="lesson-review-title" contenteditable="false">一分钟回顾</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="lesson-review-bullet-01" contenteditable="false">我学会的一个概念</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="lesson-review-bullet-02" contenteditable="false">我能使用的一种方法</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="lesson-review-bullet-03" contenteditable="false">我还需要确认的一个问题</span></li>
+                <li><span class="bullet-index">04</span><span data-edit-id="lesson-review-bullet-04" contenteditable="false">下次遇到类似情境，我会先……</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">11</span>
+                <span class="visual-caption">回看目标 · 迁移方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>请学生先独立写 30 秒，再随机分享。根据回答回扣目标，澄清一个最常见的误解。</aside>
+      </section>
+      <section class="slide layout-summary" data-tone="coral" data-slide-id="after-class-transfer" data-original-number="12" data-slide-title="课后迁移任务" aria-hidden="true">
+        <span class="deck-label">初中信息技术 · 12</span>
+        <div data-layout-layer class="position-layer">
+          <div data-motion-layer class="motion-layer" data-qa-content>
+            <div class="eyebrow">LESSON / 12</div>
+            <div class="content-grid">
+              <div>
+                <h2 class="slide-title" data-edit-id="after-class-transfer-title" contenteditable="false">课后迁移任务</h2>
+                <ol class="bullet-list">
+                <li><span class="bullet-index">01</span><span data-edit-id="after-class-transfer-bullet-01" contenteditable="false">寻找一个生活中的相关案例</span></li>
+                <li><span class="bullet-index">02</span><span data-edit-id="after-class-transfer-bullet-02" contenteditable="false">记录情境、线索、判断和行动</span></li>
+                <li><span class="bullet-index">03</span><span data-edit-id="after-class-transfer-bullet-03" contenteditable="false">说明选择该行动的理由</span></li>
+                <li><span class="bullet-index">04</span><span data-edit-id="after-class-transfer-bullet-04" contenteditable="false">下节课用 1 分钟分享</span></li>
+                </ol>
+              </div>
+              <div class="visual-anchor" aria-hidden="true" data-qa-ignore>
+                <span class="visual-number">12</span>
+                <span class="visual-caption">回看目标 · 迁移方法</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes" hidden>说明作业提交形式和评价标准：情境真实、依据清楚、行动安全可行。提醒学生保护个人信息并遵守使用规范。</aside>
+      </section>
+    </main>
+  </div>
+
+  <div class="edit-hotzone">
+    <div class="editor-controls" aria-label="课件编辑工具">
+      <button class="chrome-button edit-toggle" id="editToggle" type="button" aria-pressed="false">编辑</button>
+      <button class="chrome-button" id="exportHtml" type="button">导出 HTML</button>
+    </div>
+  </div>
+  <nav class="nav-chrome" aria-label="幻灯片导航">
+    <button class="chrome-button nav-button" id="prevSlide" type="button" aria-label="上一页">←</button>
+    <span class="slide-counter" data-slide-counter>01 / 01</span>
+    <button class="chrome-button nav-button" id="nextSlide" type="button" aria-label="下一页">→</button>
+  </nav>
+  <div class="save-status" id="saveStatus" role="status">已保存</div>
+
+  <script>
+  (() => {
+    const stage = document.querySelector('.stage');
+    const slides = () => Array.from(document.querySelectorAll('.slide'));
+    const counter = document.querySelector('[data-slide-counter]');
+    const editToggle = document.getElementById('editToggle');
+    const saveStatus = document.getElementById('saveStatus');
+    let current = 0;
+
+    const clamp = (value) => Math.max(0, Math.min(value, slides().length - 1));
+    const pad = (value) => String(value).padStart(2, '0');
+    const isInputContext = (target) => Boolean(target && (
+      target.matches?.('input, textarea, select') || target.closest?.('[contenteditable="true"]')
+    ));
+
+    function scaleStage() {
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      stage.style.setProperty('--stage-scale', String(scale));
+    }
+
+    function indexFromHash() {
+      const token = decodeURIComponent(location.hash.replace(/^#/, ''));
+      if (!token) return 0;
+      const list = slides();
+      const byId = list.findIndex((slide) => slide.dataset.slideId === token);
+      if (byId >= 0) return byId;
+      if (/^\d+$/.test(token)) return clamp(Number(token) - 1);
+      return 0;
+    }
+
+    function show(index, updateHash = true) {
+      const list = slides();
+      current = clamp(index);
+      list.forEach((slide, slideIndex) => {
+        const active = slideIndex === current;
+        slide.classList.toggle('active', active);
+        slide.classList.toggle('visible', active);
+        slide.setAttribute('aria-hidden', String(!active));
+      });
+      counter.textContent = `${pad(current + 1)} / ${pad(list.length)}`;
+      if (updateHash && list[current]) history.replaceState(null, '', `#${list[current].dataset.slideId}`);
+    }
+
+    function setEditing(enabled) {
+      document.body.classList.toggle('editing', enabled);
+      editToggle.setAttribute('aria-pressed', String(enabled));
+      document.querySelectorAll('[data-edit-id]').forEach((element) => {
+        element.contentEditable = enabled ? 'true' : 'false';
+        element.spellcheck = false;
+      });
+      if (!enabled) saveEdits();
+    }
+
+    function storageKeys() {
+      const version = document.documentElement.dataset.editVersion || 'source';
+      const base = `lesson-deck-edits:${location.pathname}`;
+      return { current: `${base}:${version}`, legacy: base };
+    }
+
+    function saveEdits() {
+      const edits = {};
+      document.querySelectorAll('[data-edit-id]').forEach((element) => {
+        edits[element.dataset.editId] = element.innerHTML;
+      });
+      const { current, legacy } = storageKeys();
+      try {
+        localStorage.setItem(current, JSON.stringify(edits));
+        if (document.documentElement.dataset.editVersion === 'source') {
+          localStorage.setItem(legacy, JSON.stringify(edits));
+        }
+      } catch (_) {}
+      saveStatus.classList.add('visible');
+      window.setTimeout(() => saveStatus.classList.remove('visible'), 900);
+    }
+
+    function loadEdits() {
+      const { current, legacy } = storageKeys();
+      let edits = {};
+      try { edits = JSON.parse(localStorage.getItem(current) || localStorage.getItem(legacy) || '{}'); } catch (_) {}
+      document.querySelectorAll('[data-edit-id]').forEach((element) => {
+        if (Object.prototype.hasOwnProperty.call(edits, element.dataset.editId)) {
+          element.innerHTML = edits[element.dataset.editId];
+        }
+      });
+    }
+
+    function exportHtml() {
+      saveEdits();
+      const clone = document.documentElement.cloneNode(true);
+      clone.dataset.editVersion = `export-${Date.now()}`;
+      clone.querySelector('body')?.classList.remove('editing');
+      clone.querySelectorAll('[contenteditable]').forEach((node) => node.setAttribute('contenteditable', 'false'));
+      clone.querySelector('.edit-toggle')?.setAttribute('aria-pressed', 'false');
+      const source = '<!doctype html>\n' + clone.outerHTML;
+      const blob = new Blob([source], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${document.title || 'lesson-deck'}-edited.html`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('prevSlide').addEventListener('click', () => show(current - 1));
+    document.getElementById('nextSlide').addEventListener('click', () => show(current + 1));
+    editToggle.addEventListener('click', () => setEditing(!document.body.classList.contains('editing')));
+    document.getElementById('exportHtml').addEventListener('click', exportHtml);
+    window.addEventListener('resize', scaleStage);
+    window.addEventListener('hashchange', () => show(indexFromHash(), false));
+
+    document.addEventListener('keydown', async (event) => {
+      if (isInputContext(event.target)) return;
+      const editing = document.body.classList.contains('editing');
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        saveEdits();
+        return;
+      }
+      if (event.key === 'Escape' && editing) {
+        event.preventDefault();
+        setEditing(false);
+        return;
+      }
+      if (event.key.toLowerCase() === 'e') {
+        event.preventDefault();
+        setEditing(!editing);
+        return;
+      }
+      if (event.key.toLowerCase() === 'f') {
+        event.preventDefault();
+        if (document.fullscreenElement) await document.exitFullscreen?.();
+        else await document.documentElement.requestFullscreen?.();
+        return;
+      }
+      const actions = {
+        ArrowLeft: current - 1, ArrowUp: current - 1, PageUp: current - 1,
+        ArrowRight: current + 1, ArrowDown: current + 1, PageDown: current + 1,
+        Home: 0, End: slides().length - 1,
+      };
+      if (event.code === 'Space' || event.key === ' ') {
+        event.preventDefault();
+        show(current + 1);
+      } else if (Object.prototype.hasOwnProperty.call(actions, event.key)) {
+        event.preventDefault();
+        show(actions[event.key]);
+      }
+    });
+
+    loadEdits();
+    scaleStage();
+    show(indexFromHash(), false);
+  })();
+  </script>
+</body>
+</html>
